@@ -132,6 +132,15 @@
          タブ1：会場検索
     ============================================================ -->
     <section id="section-venues" class="space-y-6">
+      <!-- 料金・情報の目安に関する警告バナー -->
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 shadow-sm">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5 shrink-0"></i>
+        <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+          <p class="font-extrabold">【ご注意】掲載の料金・キャパ・設備はあくまで目安です</p>
+          <p class="text-amber-800 mt-0.5">時期やプラン（平日・土日祝、パック・時間制等）により実際の金額は異なります。予約・予算確定の前に<strong>必ず各劇場の公式サイト</strong>で最新情報をご確認ください。</p>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row gap-3">
           <div class="relative flex-1">
@@ -188,6 +197,13 @@
          タブ2：収支シミュレーター
     ============================================================ -->
     <section id="section-calc" class="hidden">
+      <!-- 料金目安に関する警告バナー -->
+      <div class="mb-5 bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+        <p class="text-xs text-amber-900 leading-relaxed">
+          <strong class="font-extrabold">【ご注意】</strong>自動反映される場代やキャパはあくまで目安です。正確な料金・予約条件・空き状況は<strong>必ず各劇場の公式サイト</strong>をご確認ください。
+        </p>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- 左カラム：入力フォーム（7/12） -->
@@ -225,7 +241,51 @@
             <!-- 時間帯目安＆場代・その他経費 -->
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-600">会場費・場代（下の金額チップを押すと即反映）</span>
+                <span class="text-xs font-bold text-slate-600">会場費・場代（下の金額チップ・時間制で自動反映）</span>
+                <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-lg text-[11px] font-bold">
+                  <button type="button" id="venue-mode-pack" onclick="setVenueCostMode('pack')"
+                    class="px-2.5 py-1 rounded-md transition bg-white text-orange-600 shadow-sm">
+                    パック / 手入力
+                  </button>
+                  <button type="button" id="venue-mode-hourly" onclick="setVenueCostMode('hourly')"
+                    class="px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900">
+                    時間制（1時間×○円）
+                  </button>
+                </div>
+              </div>
+
+              <!-- 時間制（1時間×○円）計算パネル -->
+              <div id="hourly-calc-panel" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-indigo-900 mb-1">1時間あたりの単価 (円)</label>
+                    <input type="text" inputmode="numeric" id="in-hourly-rate" value="5000" oninput="onHourlyInputChange('in-hourly-rate')"
+                      class="num-input w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-extrabold text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                    <div id="err-in-hourly-rate" class="hidden mt-1 text-[10px] font-bold text-red-600 flex flex-wrap items-center justify-between gap-1">
+                      <span><i class="fa-solid fa-triangle-exclamation mr-0.5"></i>全角数字が入力されています。半角数字で入力してください。</span>
+                      <button type="button" onclick="convertToHalfWidth('in-hourly-rate')" class="px-1.5 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-extrabold">半角に変換</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-indigo-900 mb-1">利用時間 (時間) <span class="font-normal text-[10px] text-indigo-500">例: 2.5</span></label>
+                    <input type="text" inputmode="decimal" id="in-hourly-hours" value="4" oninput="onHourlyInputChange('in-hourly-hours')"
+                      class="num-input w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-extrabold text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                    <div id="err-in-hourly-hours" class="hidden mt-1 text-[10px] font-bold text-red-600 flex flex-wrap items-center justify-between gap-1">
+                      <span><i class="fa-solid fa-triangle-exclamation mr-0.5"></i>全角数字が入力されています。半角数字で入力してください。</span>
+                      <button type="button" onclick="convertToHalfWidth('in-hourly-hours')" class="px-1.5 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-extrabold">半角に変換</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <button type="button" onclick="setQuickHours(2)" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-[10px] font-bold text-indigo-700 transition">2h</button>
+                    <button type="button" onclick="setQuickHours(3)" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-[10px] font-bold text-indigo-700 transition">3h</button>
+                    <button type="button" onclick="setQuickHours(4)" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-[10px] font-bold text-indigo-700 transition">4h</button>
+                    <button type="button" onclick="setQuickHours(5)" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-[10px] font-bold text-indigo-700 transition">5h</button>
+                    <button type="button" onclick="setQuickHours(6)" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-[10px] font-bold text-indigo-700 transition">6h</button>
+                  </div>
+                  <div class="text-xs font-extrabold text-indigo-700" id="disp-hourly-formula">¥5,000 × 4時間 = ¥20,000</div>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -846,26 +906,26 @@
       // --- 新宿 ---
       { id: 'vatios', name: '新宿バティオス', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 100, capacityLabel: '最大100席', priceSummary: '昼 35,000円 / 夜 45,000円 / 全日 70,000円', basePrice: 45000, rates: { day: 35000, night: 45000, allDay: 70000 }, tags: ['音響照明', '大型控室', 'Wi-Fi'], officialUrl: 'http://vitus.main.jp/', reserveUrl: 'http://vitus.main.jp/' },
       { id: 'v1', name: '新宿ハイジアV-1', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 70, capacityLabel: '最大70席', priceSummary: '昼 25,000円 / 夜 35,000円 / 全日 46,000円', basePrice: 35000, rates: { day: 25000, night: 35000, allDay: 46000 }, tags: ['有線LAN/Wi-Fi無料', '音響照明'], officialUrl: 'http://vitus.main.jp/v-1ryoukinsetubi.html', reserveUrl: 'http://vitus.main.jp/v-1ryoukinsetubi.html' },
-      { id: 'bash', name: '新宿バッシュ!', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 40,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 40000 }, tags: ['お笑い定番', '音響照明'], officialUrl: 'http://vitus.main.jp/', reserveUrl: 'http://vitus.main.jp/' },
-      { id: 'bleeker', name: '新宿ブリーカー', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 40,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 40000 }, tags: ['お笑い定番', '駅チカ'], officialUrl: 'http://vitus.main.jp/', reserveUrl: 'http://vitus.main.jp/' },
-      { id: 'sparkle', name: '歌舞伎町スパークル', area: '新宿', station: '西武新宿駅徒歩3分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 20,000円 / 夜 30,000円 / 全日 48,000円', basePrice: 30000, rates: { day: 20000, night: 30000, allDay: 48000 }, tags: ['歌舞伎町', '音響照明'], officialUrl: 'https://www.google.com/search?q=歌舞伎町スパークル', reserveUrl: 'https://www.google.com/search?q=歌舞伎町スパークル+予約' },
-      { id: 'fu', name: '新宿Fu', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 70, capacityLabel: '最大70席', priceSummary: '昼 16,500円 / 夜 33,000円 / 全日 66,000円', basePrice: 33000, rates: { day: 16500, night: 33000, allDay: 66000 }, tags: ['老舗演芸場', '駅チカ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
-      { id: 'fu801', name: '新宿Fu+801', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 34,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 34000 }, tags: ['格安', '小規模ライブ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
-      { id: 'fu803', name: '新宿Fu+803', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 11,000円 / 夜 16,500円 / 全日 33,000円', basePrice: 16500, rates: { day: 11000, night: 16500, allDay: 33000 }, tags: ['格安', '小規模ライブ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
-      { id: 'mercury', name: '新宿シアターマーキュリー', area: '新宿', station: '新宿三丁目駅直結', capacity: 150, capacityLabel: '最大150席', priceSummary: '昼 80,000円 / 夜 110,000円 / 全日 180,000円', basePrice: 110000, rates: { day: 80000, night: 110000, allDay: 180000 }, tags: ['駅直結', '大型ホール'], officialUrl: 'https://theater-mercury.com/', reserveUrl: 'https://theater-mercury.com/' },
-      { id: 'comado', name: '東新宿COMADO', area: '新宿', station: '東新宿駅徒歩3分', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 10,000円 / 夜 16,000円 / 全日 26,000円', basePrice: 16000, rates: { day: 10000, night: 16000, allDay: 26000 }, tags: ['格安', '少人数ライブ'], officialUrl: 'https://www.google.com/search?q=東新宿COMADO', reserveUrl: 'https://www.google.com/search?q=東新宿COMADO+レンタル' },
+      { id: 'bash', name: '新宿バッシュ!!', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 40,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 40000 }, tags: ['お笑い定番', '音響照明'], officialUrl: 'http://vitus.main.jp/vash.htm', reserveUrl: 'http://vitus.main.jp/vash.htm' },
+      { id: 'bleeker', name: '新宿ブリーカー', area: '新宿', station: '西武新宿駅徒歩2分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 40,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 40000 }, tags: ['お笑い定番', '駅チカ'], officialUrl: 'https://vitus.main.jp/vreaker.htm', reserveUrl: 'https://vitus.main.jp/vreaker.htm' },
+      { id: 'sparkle', name: '歌舞伎町スパークル', area: '新宿', station: '西武新宿駅徒歩3分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 20,000円 / 夜 30,000円 / 全日 48,000円', basePrice: 30000, rates: { day: 20000, night: 30000, allDay: 48000 }, tags: ['歌舞伎町', '音響照明'], officialUrl: 'https://sparkle01.com/', reserveUrl: 'https://sparkle01.com/contact/reservation/' },
+      { id: 'fu', name: '新宿Fu-', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 70, capacityLabel: '最大70席', priceSummary: '昼 16,500円 / 夜 33,000円 / 全日 66,000円', basePrice: 33000, rates: { day: 16500, night: 33000, allDay: 66000 }, tags: ['老舗演芸場', '駅チカ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
+      { id: 'fu801', name: '新宿Fu-+801', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 34,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 34000 }, tags: ['格安', '小規模ライブ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
+      { id: 'fu803', name: '新宿Fu-+803', area: '新宿', station: '西武新宿駅徒歩1分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 11,000円 / 夜 16,500円 / 全日 33,000円', basePrice: 16500, rates: { day: 11000, night: 16500, allDay: 33000 }, tags: ['格安', '小規模ライブ'], officialUrl: 'https://www.ntgp.co.jp/', reserveUrl: 'https://www.ntgp.co.jp/' },
+      { id: 'mercury', name: '新宿シアターマーキュリー', area: '新宿', station: '新宿三丁目駅直結', capacity: 150, capacityLabel: '最大150席', priceSummary: '昼 80,000円 / 夜 110,000円 / 全日 180,000円', basePrice: 110000, rates: { day: 80000, night: 110000, allDay: 180000 }, tags: ['駅直結', '大型ホール'], officialUrl: 'https://theatre-mercury.com/', reserveUrl: 'https://theatre-mercury.com/contact' },
+      { id: 'comado', name: '東新宿COMADO', area: '新宿', station: '東新宿駅徒歩6分', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 10,000円 / 夜 16,000円 / 全日 26,000円', basePrice: 16000, rates: { day: 10000, night: 16000, allDay: 26000 }, tags: ['格安', '少人数ライブ'], officialUrl: 'https://co-ma-do.jp/', reserveUrl: 'https://co-ma-do.jp/' },
       { id: 'brats', name: '新宿シアターブラッツ', area: '新宿', station: '新宿三丁目駅徒歩3分', capacity: 60, capacityLabel: '最大60席', priceSummary: '昼 28,000円 / 夜 40,000円 / 全日 65,000円', basePrice: 40000, rates: { day: 28000, night: 40000, allDay: 65000 }, tags: ['小劇場', '音響照明'], officialUrl: 'http://www.theater-brats.jp/', reserveUrl: 'http://www.theater-brats.jp/' },
-      { id: 'mykonos', name: '新宿ミコノス', area: '新宿', station: '新宿三丁目駅徒歩4分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 15,000円 / 夜 25,000円 / 全日 40,000円', basePrice: 25000, rates: { day: 15000, night: 25000, allDay: 40000 }, tags: ['イベントスペース', '音響照明'], officialUrl: 'https://www.google.com/search?q=新宿ミコノス', reserveUrl: 'https://www.google.com/search?q=新宿ミコノス+レンタル' },
+      { id: 'mykonos', name: '新宿ミコノス', area: '新宿', station: '新宿三丁目駅徒歩4分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 15,000円 / 夜 25,000円 / 全日 40,000円', basePrice: 25000, rates: { day: 15000, night: 25000, allDay: 40000 }, tags: ['イベントスペース', '音響照明'], officialUrl: 'https://myko.jp/', reserveUrl: 'https://myko.jp/' },
       { id: 'lefkada', name: '新宿レフカダ', area: '新宿', station: '新宿三丁目駅徒歩3分', capacity: 60, capacityLabel: '最大60席', priceSummary: '昼 25,000円 / 夜 35,000円 / 全日 55,000円', basePrice: 35000, rates: { day: 25000, night: 35000, allDay: 55000 }, tags: ['ライブハウス', '配信対応'], officialUrl: 'https://lefkada.jp/', reserveUrl: 'https://lefkada.jp/' },
       { id: 'puk', name: 'プーク人形劇場', area: '新宿', station: '新宿駅南口徒歩7分', capacity: 106, capacityLabel: '最大106席', priceSummary: '昼 50,000円 / 夜 65,000円 / 全日 110,000円', basePrice: 65000, rates: { day: 50000, night: 65000, allDay: 110000 }, tags: ['100席超', '階段客席'], officialUrl: 'https://puppet.co.jp/', reserveUrl: 'https://puppet.co.jp/' },
 
       // --- 中野・高円寺 ---
       { id: 'zakoenji2', name: '座・高円寺2', area: '中野・高円寺', station: '高円寺駅徒歩5分', capacity: 250, capacityLabel: '最大250席', priceSummary: '昼 45,000円 / 夜 60,000円 / 全日 130,000円', basePrice: 60000, rates: { day: 45000, night: 60000, allDay: 130000 }, tags: ['250席大ホール', '単独ライブ向き'], officialUrl: 'https://za-koenji.jp/', reserveUrl: 'https://za-koenji.jp/' },
-      { id: 'junjo', name: '高円寺ジュンジョー', area: '中野・高円寺', station: '高円寺駅徒歩4分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 25,000円 / 全日 38,000円', basePrice: 25000, rates: { day: 18000, night: 25000, allDay: 38000 }, tags: ['お笑い定番', '音響照明'], officialUrl: 'https://www.google.com/search?q=高円寺ジュンジョー', reserveUrl: 'https://www.google.com/search?q=高円寺ジュンジョー+予約' },
+      { id: 'junjo', name: '高円寺ジュンジョー', area: '中野・高円寺', station: '高円寺駅徒歩4分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 25,000円 / 全日 38,000円', basePrice: 25000, rates: { day: 18000, night: 25000, allDay: 38000 }, tags: ['お笑い定番', '音響照明'], officialUrl: 'https://note.com/koenji_june_joe/n/nc5c82aa67c0a', reserveUrl: 'https://note.com/koenji_june_joe/n/nc5c82aa67c0a' },
       { id: 'tontotonton', name: '新高円寺TontoTonTon', area: '中野・高円寺', station: '新高円寺駅徒歩3分', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['小規模ライブ', '格安'], officialUrl: 'https://www.google.com/search?q=新高円寺TontoTonTon', reserveUrl: 'https://www.google.com/search?q=新高円寺TontoTonTon' },
       { id: 'asagayaloft', name: '阿佐ヶ谷LOFT', area: '中野・高円寺', station: '阿佐ヶ谷駅徒歩2分', capacity: 80, capacityLabel: '最大80席', priceSummary: '昼 40,000円 / 夜 60,000円 / 全日 100,000円', basePrice: 60000, rates: { day: 40000, night: 60000, allDay: 100000 }, tags: ['トークライブ', '飲食あり'], officialUrl: 'https://www.loft-prj.co.jp/lofta/', reserveUrl: 'https://www.loft-prj.co.jp/lofta/' },
       { id: 'plot', name: 'アートスペースプロット', area: '中野・高円寺', station: '阿佐ヶ谷駅徒歩7分', capacity: 55, capacityLabel: '最大55席', priceSummary: '昼 18,000円 / 夜 23,000円 / 全日 40,000円', basePrice: 23000, rates: { day: 18000, night: 23000, allDay: 40000 }, tags: ['音響照明', '格安'], officialUrl: 'https://artspace-plot.jp/', reserveUrl: 'https://artspace-plot.jp/' },
-      { id: 'nakanogeinou', name: '中野芸能小劇場', area: '中野・高円寺', station: '中野駅徒歩5分', capacity: 110, capacityLabel: '最大110席', priceSummary: '昼 15,500円 / 夜 18,500円 / 全日 45,000円', basePrice: 18500, rates: { day: 15500, night: 18500, allDay: 45000 }, tags: ['110席大キャパ', '区営・抽選制'], officialUrl: 'https://nices.jp/facility/geinou.html', reserveUrl: 'https://nices.jp/facility/geinou.html' },
+      { id: 'nakanogeinou', name: '中野芸能小劇場', area: '中野・高円寺', station: '中野駅徒歩5分', capacity: 110, capacityLabel: '最大110席', priceSummary: '昼 15,500円 / 夜 18,500円 / 全日 45,000円', basePrice: 18500, rates: { day: 15500, night: 18500, allDay: 45000 }, tags: ['110席大キャパ', '区営・抽選制'], officialUrl: 'https://www.naka-lab.jp/facilities/geino-theater', reserveUrl: 'https://www.naka-lab.jp/' },
       { id: 'twl', name: '中野twl', area: '中野・高円寺', station: '新井薬師前駅徒歩4分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 15,000円 / 夜 22,000円 / 全日 35,000円', basePrice: 22000, rates: { day: 15000, night: 22000, allDay: 35000 }, tags: ['お笑い定番', '老舗'], officialUrl: 'http://www.twl.co.jp/', reserveUrl: 'http://www.twl.co.jp/' },
       { id: 'nakanov', name: '中野Vスタジオ', area: '中野・高円寺', station: '中野駅徒歩8分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 18,000円 / 夜 25,000円 / 全日 38,000円', basePrice: 25000, rates: { day: 18000, night: 25000, allDay: 38000 }, tags: ['音響照明', 'お笑い定番', '控室あり'], officialUrl: 'http://vitus.main.jp/', reserveUrl: 'http://vitus.main.jp/' },
       { id: 'sacchy', name: '中野の劇場サッチー', area: '中野・高円寺', station: '中野駅周辺', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 14,000円 / 夜 20,000円 / 全日 32,000円', basePrice: 20000, rates: { day: 14000, night: 20000, allDay: 32000 }, tags: ['小劇場', '音響照明'], officialUrl: 'https://www.google.com/search?q=中野の劇場サッチー', reserveUrl: 'https://www.google.com/search?q=中野の劇場サッチー' },
@@ -873,27 +933,27 @@
 
       // --- 下北沢 ---
       { id: 'minerva', name: '下北沢シアターミネルヴァ', area: '下北沢', station: '下北沢駅徒歩4分', capacity: 70, capacityLabel: '最大70席', priceSummary: '昼 15,000円 / 夜 35,000円 / 全日 52,000円', basePrice: 35000, rates: { day: 15000, night: 35000, allDay: 52000 }, tags: ['音響照明', '客席が近い'], officialUrl: 'http://t-minerva.com/', reserveUrl: 'http://t-minerva.com/price/' },
-      { id: 'liberty', name: '下北沢サンガイノリバティ', area: '下北沢', station: '下北沢駅徒歩1分', capacity: 100, capacityLabel: '最大100席', priceSummary: '昼 45,000円 / 夜 55,000円 / 全日 88,000円', basePrice: 55000, rates: { day: 45000, night: 55000, allDay: 88000 }, tags: ['駅チカ', '100席クラス'], officialUrl: 'https://www.liberty-feel.co.jp/', reserveUrl: 'https://www.liberty-feel.co.jp/' },
+      { id: 'liberty', name: '下北沢サンガイノリバティ', area: '下北沢', station: '下北沢駅東口徒歩30秒', capacity: 100, capacityLabel: '最大100席', priceSummary: '昼 45,000円 / 夜 55,000円 / 全日 88,000円', basePrice: 55000, rates: { day: 45000, night: 55000, allDay: 88000 }, tags: ['駅チカ', '100席クラス'], officialUrl: 'https://sangainoliberty.amebaownd.com/', reserveUrl: 'https://www.liberty-feel.co.jp/entertainment/' },
       { id: 'zawazawa', name: '下北ZAWAZAWA', area: '下北沢', station: '下北沢駅徒歩3分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 20,000円 / 夜 30,000円 / 全日 48,000円', basePrice: 30000, rates: { day: 20000, night: 30000, allDay: 48000 }, tags: ['下北沢', 'お笑い定番'], officialUrl: 'https://www.google.com/search?q=下北ZAWAZAWA', reserveUrl: 'https://www.google.com/search?q=下北ZAWAZAWA+予約' },
 
       // --- 池袋・板橋 ---
       { id: 'gekiba', name: '池袋GEKIBA', area: '池袋・板橋', station: '池袋駅西口徒歩2分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 25,000円 / 全日 38,000円', basePrice: 25000, rates: { day: 18000, night: 25000, allDay: 38000 }, tags: ['駅チカ', '音響照明'], officialUrl: 'https://gekiba.com/', reserveUrl: 'https://gekiba.com/' },
-      { id: 'gekipa', name: '池袋GEKIPA', area: '池袋・板橋', station: '池袋駅西口徒歩2分', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['格安', '少人数ライブ'], officialUrl: 'https://gekiba.com/', reserveUrl: 'https://gekiba.com/' },
+      { id: 'gekipa', name: '池袋GEKIPA', area: '池袋・板橋', station: '池袋駅東口', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['格安', '少人数ライブ'], officialUrl: 'https://gekipa.gekiba.com/', reserveUrl: 'https://gekipa.gekiba.com/' },
       { id: 'movement', name: '池袋ムーブメントスタジオ', area: '池袋・板橋', station: '池袋駅西口徒歩3分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 15,000円 / 夜 22,000円 / 全日 30,000円', basePrice: 22000, rates: { day: 15000, night: 22000, allDay: 30000 }, tags: ['高速Wi-Fi', '配信対応'], officialUrl: 'https://mvment-studio.jp/', reserveUrl: 'https://mvment-studio.jp/rental/' },
       { id: 'mokusei', name: 'Cafe&Bar木星劇場', area: '池袋・板橋', station: '池袋駅C3出口徒歩1分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 15,000円 / 夜 22,000円 / 全日 35,000円', basePrice: 22000, rates: { day: 15000, night: 22000, allDay: 35000 }, tags: ['カフェ併設', '駅チカ'], officialUrl: 'https://mokusei-cafe.com/', reserveUrl: 'https://mokusei-cafe.com/' },
-      { id: 'rasuta', name: 'ラスタ池袋', area: '池袋・板橋', station: '池袋駅東口徒歩3分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 42,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 42000 }, tags: ['お笑い常設', '音響照明'], officialUrl: 'https://rasutaikebukuro.com/', reserveUrl: 'https://rasutaikebukuro.com/' },
-      { id: 'otsuka', name: '大塚ドリームシアター', area: '池袋・板橋', station: '大塚駅徒歩3分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 14,000円 / 夜 20,000円 / 全日 32,000円', basePrice: 20000, rates: { day: 14000, night: 20000, allDay: 32000 }, tags: ['格安', '小劇場'], officialUrl: 'https://www.google.com/search?q=大塚ドリームシアター', reserveUrl: 'https://www.google.com/search?q=大塚ドリームシアター' },
+      { id: 'rasuta', name: 'ラスタ池袋', area: '池袋・板橋', station: '池袋駅東口徒歩3分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 42,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 42000 }, tags: ['お笑い常設', '音響照明'], officialUrl: 'https://lastaikebukuro.crayonsite.net/', reserveUrl: 'https://lastaikebukuro.crayonsite.net/' },
+      { id: 'otsuka', name: '大塚ドリームシアター', area: '池袋・板橋', station: '大塚駅徒歩3分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 14,000円 / 夜 20,000円 / 全日 32,000円', basePrice: 20000, rates: { day: 14000, night: 20000, allDay: 32000 }, tags: ['格安', '小劇場'], officialUrl: 'https://miwomusubuworks.wixstudio.com/otsukadreamtheater', reserveUrl: 'https://miwomusubuworks.wixstudio.com/otsukadreamtheater' },
       { id: 'juke', name: '東池袋ジューク', area: '池袋・板橋', station: '東池袋駅徒歩3分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['格安', '小規模ライブ'], officialUrl: 'https://www.google.com/search?q=東池袋ジューク', reserveUrl: 'https://www.google.com/search?q=東池袋ジューク' },
-      { id: 'saki', name: '板橋シアター咲', area: '池袋・板橋', station: '板橋区役所前駅徒歩3分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 10,000円 / 夜 15,000円 / 全日 24,000円', basePrice: 15000, rates: { day: 10000, night: 15000, allDay: 24000 }, tags: ['格安', '音響照明'], officialUrl: 'https://theatersaki.com/', reserveUrl: 'https://theatersaki.com/' },
+      { id: 'saki', name: '板橋シアター咲', area: '池袋・板橋', station: '大山駅徒歩3分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 10,000円 / 夜 15,000円 / 全日 24,000円', basePrice: 15000, rates: { day: 10000, night: 15000, allDay: 24000 }, tags: ['格安', '音響照明'], officialUrl: 'https://theater-saki.com/', reserveUrl: 'https://theater-saki.com/' },
 
       // --- 四谷・渋谷・その他 ---
-      { id: 'fantasy', name: '四谷ファンタジーホール', area: '四谷・渋谷・その他', station: '四谷三丁目駅徒歩4分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 16,000円 / 夜 24,000円 / 全日 38,000円', basePrice: 24000, rates: { day: 16000, night: 24000, allDay: 38000 }, tags: ['四谷エリア', '音響照明'], officialUrl: 'https://www.google.com/search?q=四谷ファンタジーホール', reserveUrl: 'https://www.google.com/search?q=四谷ファンタジーホール' },
-      { id: 'starfield', name: 'スターフィールド', area: '四谷・渋谷・その他', station: '新宿三丁目・四谷周辺', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 42,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 42000 }, tags: ['小劇場', '音響照明'], officialUrl: 'https://www.google.com/search?q=スターフィールド+劇場', reserveUrl: 'https://www.google.com/search?q=スターフィールド+劇場' },
+      { id: 'fantasy', name: '四谷ファンタジーホール', area: '四谷・渋谷・その他', station: '四谷三丁目駅徒歩4分', capacity: 35, capacityLabel: '最大35席', priceSummary: '昼 16,000円 / 夜 24,000円 / 全日 38,000円', basePrice: 24000, rates: { day: 16000, night: 24000, allDay: 38000 }, tags: ['四谷エリア', '音響照明'], officialUrl: 'https://shinjuku44.com/', reserveUrl: 'https://shinjuku44.com/' },
+      { id: 'starfield', name: 'スターフィールド', area: '四谷・渋谷・その他', station: '新宿三丁目駅徒歩7分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 18,000円 / 夜 26,000円 / 全日 42,000円', basePrice: 26000, rates: { day: 18000, night: 26000, allDay: 42000 }, tags: ['小劇場', '音響照明'], officialUrl: 'https://2017-starfield.amebaownd.com/', reserveUrl: 'https://2017-starfield.amebaownd.com/' },
       { id: 'eurolive', name: 'ユーロライブ', area: '四谷・渋谷・その他', station: '渋谷駅徒歩8分', capacity: 178, capacityLabel: '最大178席', priceSummary: '昼 70,000円 / 夜 95,000円 / 全日 160,000円', basePrice: 95000, rates: { day: 70000, night: 95000, allDay: 160000 }, tags: ['178席ホール', '単独ライブ向き'], officialUrl: 'http://eurolive.jp/', reserveUrl: 'http://eurolive.jp/' },
-      { id: 'baguchika', name: '渋谷ばぐちか', area: '四谷・渋谷・その他', station: '渋谷駅徒歩5分', capacity: 60, capacityLabel: '最大60席', priceSummary: '昼 25,000円 / 夜 35,000円 / 全日 55,000円', basePrice: 35000, rates: { day: 25000, night: 35000, allDay: 55000 }, tags: ['渋谷エリア', 'お笑い定番'], officialUrl: 'https://baguchika.com/', reserveUrl: 'https://baguchika.com/' },
+      { id: 'baguchika', name: '渋谷ばぐちか', area: '四谷・渋谷・その他', station: '渋谷駅徒歩3分', capacity: 80, capacityLabel: '最大80席', priceSummary: '昼 25,000円 / 夜 35,000円 / 全日 55,000円', basePrice: 35000, rates: { day: 25000, night: 35000, allDay: 55000 }, tags: ['渋谷エリア', 'お笑い定番'], officialUrl: 'https://bugchika.firebug.jp/', reserveUrl: 'https://bugchika.firebug.jp/' },
       { id: 'woofer', name: '代々木WOOFER', area: '四谷・渋谷・その他', station: '代々木駅徒歩2分', capacity: 70, capacityLabel: '最大70席', priceSummary: '昼 30,000円 / 夜 45,000円 / 全日 70,000円', basePrice: 45000, rates: { day: 30000, night: 45000, allDay: 70000 }, tags: ['トークライブ', '配信対応'], officialUrl: 'https://woofer-tokyo.com/', reserveUrl: 'https://woofer-tokyo.com/' },
       { id: 'kabutoza', name: 'アートスペース兜座', area: '四谷・渋谷・その他', station: '茅場町駅徒歩1分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 20,000円 / 夜 28,000円 / 全日 45,000円', basePrice: 28000, rates: { day: 20000, night: 28000, allDay: 45000 }, tags: ['駅チカ', '小劇場'], officialUrl: 'http://www.kabutoza.com/', reserveUrl: 'http://www.kabutoza.com/' },
-      { id: 'clover', name: '早稲田クローバースタジオ', area: '四谷・渋谷・その他', station: '早稲田駅徒歩3分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['格安', '学生ライブ人気'], officialUrl: 'https://www.google.com/search?q=早稲田クローバースタジオ', reserveUrl: 'https://www.google.com/search?q=早稲田クローバースタジオ' },
+      { id: 'clover', name: '早稲田クローバースタジオ', area: '四谷・渋谷・その他', station: '早稲田駅徒歩5分', capacity: 50, capacityLabel: '最大50席', priceSummary: '昼 12,000円 / 夜 18,000円 / 全日 28,000円', basePrice: 18000, rates: { day: 12000, night: 18000, allDay: 28000 }, tags: ['格安', '学生ライブ人気'], officialUrl: 'https://kuroubasutazio.mystrikingly.com/', reserveUrl: 'https://kuroubasutazio.mystrikingly.com/' },
       { id: 'ginzaart', name: 'GINZA ART BOX 7', area: '四谷・渋谷・その他', station: '銀座駅徒歩5分', capacity: 45, capacityLabel: '最大45席', priceSummary: '昼 22,000円 / 夜 32,000円 / 全日 50,000円', basePrice: 32000, rates: { day: 22000, night: 32000, allDay: 50000 }, tags: ['銀座エリア', '音響照明'], officialUrl: 'https://www.google.com/search?q=GINZA+ART+BOX+7', reserveUrl: 'https://www.google.com/search?q=GINZA+ART+BOX+7' },
       { id: 'ginzaplace', name: '銀座お笑いPLACE', area: '四谷・渋谷・その他', station: '銀座駅徒歩5分', capacity: 40, capacityLabel: '最大40席', priceSummary: '昼 18,000円 / 夜 25,000円 / 全日 38,000円', basePrice: 25000, rates: { day: 18000, night: 25000, allDay: 38000 }, tags: ['銀座エリア', 'お笑い'], officialUrl: 'https://www.google.com/search?q=銀座お笑いPLACE', reserveUrl: 'https://www.google.com/search?q=銀座お笑いPLACE' }
     ];
@@ -948,6 +1008,10 @@
       } else if (id === 'in-ticket-count') {
         syncSliderFromInput();
         return;
+      } else if (id === 'in-hourly-rate' || id === 'in-hourly-hours') {
+        applyHourlyToVenueCost();
+        showToast('半角数字に変換しました');
+        return;
       }
       updateCalculation();
       showToast('半角数字に変換しました');
@@ -986,11 +1050,10 @@
 
     function getDefaultPerformers() {
       return [
-        { id: 101, name: 'MC（ピン）', members: 1, mode: 'per_group', unit: 5000 },
-        { id: 102, name: 'ゲスト（コンビ）', members: 2, mode: 'per_person', unit: 3000 },
-        { id: 103, name: 'レギュラーA（コンビ）', members: 2, mode: 'per_person', unit: 1500 },
-        { id: 104, name: 'レギュラーB（トリオ）', members: 3, mode: 'per_person', unit: 1500 },
-        { id: 105, name: '若手枠（コンビ）', members: 2, mode: 'per_group', unit: 2000 }
+        { id: 101, name: '出演組1', members: 2, mode: 'per_person', unit: 1500 },
+        { id: 102, name: '出演組2', members: 2, mode: 'per_person', unit: 1500 },
+        { id: 103, name: '出演組3', members: 3, mode: 'per_person', unit: 1500 },
+        { id: 104, name: '出演組4', members: 1, mode: 'per_person', unit: 2000 }
       ];
     }
 
@@ -1007,6 +1070,7 @@
       savedPlans: safeLoadStorage(STORAGE_KEYS.SAVED_PLANS, []).filter(p => p && typeof p === 'object' && p.id && p.data),
       performers: getDefaultPerformers(),
       selectedSlot: 'night',
+      venueCostMode: 'pack',
       currentCapacity: 50,
       lastReverseTickets: { deficit: 0, even: 0, profit: 0 },
       editingPlanId: null,
@@ -1100,6 +1164,384 @@
     }
 
     // =========================================================================
+    // 4. 会場検索・フィルター・カード描画・追加/編集モーダル
+    // =========================================================================
+    function renderFilterControls() {
+      const areaEl = document.getElementById('area-filters');
+      if (areaEl) {
+        areaEl.innerHTML = AREAS.map(area => {
+          const active = state.areaFilter === area;
+          return `
+            <button type="button" onclick="setAreaFilter('${area}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                active ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }">
+              ${area}
+            </button>
+          `;
+        }).join('');
+      }
+      const capEl = document.getElementById('cap-filters');
+      if (capEl) {
+        capEl.innerHTML = CAP_OPTIONS.map(opt => {
+          const active = state.capFilter === opt.id;
+          return `
+            <button type="button" onclick="setCapFilter('${opt.id}')"
+              class="px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
+                active ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }">
+              ${opt.label}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function setAreaFilter(area) {
+      state.areaFilter = area;
+      renderFilterControls();
+      renderVenues();
+    }
+
+    function setCapFilter(capId) {
+      state.capFilter = capId;
+      renderFilterControls();
+      renderVenues();
+    }
+
+    function toggleFavFilter() {
+      state.favOnly = !state.favOnly;
+      const btn = document.getElementById('fav-filter-btn');
+      if (btn) {
+        if (state.favOnly) {
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-50 text-amber-800 text-xs font-bold transition';
+          btn.querySelector('i').className = 'fa-solid fa-star text-amber-500';
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-amber-50 hover:border-amber-300 transition';
+          btn.querySelector('i').className = 'fa-regular fa-star text-amber-500';
+        }
+      }
+      renderVenues();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      renderVenues();
+    }
+
+    function toggleFav(id) {
+      if (state.favIds.includes(id)) {
+        state.favIds = state.favIds.filter(f => f !== id);
+      } else {
+        state.favIds.push(id);
+      }
+      safeSaveStorage(STORAGE_KEYS.FAVS, state.favIds);
+      renderVenues();
+    }
+
+    function renderVenues() {
+      const input = document.getElementById('search-input');
+      const query = (input ? input.value : '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+      const sortVal = document.getElementById('sort-select')?.value || 'recommended';
+      let list = getAllVenues().filter(v => {
+        if (state.areaFilter !== 'すべて' && v.area !== state.areaFilter) return false;
+        if (state.capFilter === 'small' && v.capacity > 50) return false;
+        if (state.capFilter === 'medium' && (v.capacity <= 50 || v.capacity > 80)) return false;
+        if (state.capFilter === 'large' && v.capacity <= 80) return false;
+        if (state.favOnly && !state.favIds.includes(v.id)) return false;
+        if (query) {
+          const hay = [v.name, v.area, v.station, ...(v.tags || []), v.memo || ''].join(' ').toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (sortVal === 'priceAsc') {
+        list.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
+      } else if (sortVal === 'capacityDesc') {
+        list.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
+      } else if (sortVal === 'unitPriceAsc') {
+        list.sort((a, b) => ((a.basePrice || 0) / Math.max(1, a.capacity)) - ((b.basePrice || 0) / Math.max(1, b.capacity)));
+      }
+
+      const countEl = document.getElementById('venue-count');
+      if (countEl) countEl.textContent = list.length;
+
+      const grid = document.getElementById('venues-grid');
+      if (!grid) return;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300"></i>
+            <p class="text-sm font-bold text-slate-600">条件に合う会場が見つかりませんでした</p>
+            <p class="text-xs text-slate-400">検索条件やエリア・キャパの絞り込みを変更してみてください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(v => {
+        const isFav = state.favIds.includes(v.id);
+        const unitPrice = v.capacity > 0 ? Math.round((v.basePrice || 0) / v.capacity) : 0;
+        const mapUrl = v.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name)}`;
+        const safeId = escapeHtml(v.id);
+        const rates = v.rates || DEFAULT_RATES;
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 text-[10px] font-extrabold">${escapeHtml(v.area)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(v.capacityLabel || `最大${v.capacity}席`)}</span>
+                    ${v.isEdited ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">編集済</span>' : ''}
+                    ${v.isCustom ? '<span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">カスタム</span>' : ''}
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(v.name)}</h3>
+                  <p class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-train-subway text-slate-400 mr-1"></i>${escapeHtml(v.station)}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEditVenueModal('${safeId}')" title="会場情報を編集"
+                    class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-orange-50 text-slate-400 hover:text-orange-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-pen text-xs"></i>
+                  </button>
+                  <button type="button" onclick="toggleFav('${safeId}')" title="お気に入り"
+                    class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-amber-50 flex items-center justify-center transition">
+                    <i class="${isFav ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-slate-400'} text-sm"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-500">夜目安</span>
+                  <span class="text-lg font-extrabold text-slate-900">${formatYen(rates.night)}</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>昼 ${formatYen(rates.day)} / 全日 ${formatYen(rates.allDay)}</span>
+                  <span class="font-bold text-indigo-600">約${formatYen(unitPrice)}/席</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${(v.tags || []).map(tag => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(tag)}</span>`).join('')}
+              </div>
+              ${v.memo ? `<p class="text-[11px] text-slate-500 bg-amber-50/60 border border-amber-100 rounded-lg px-2.5 py-1.5">${escapeHtml(v.memo)}</p>` : ''}
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+                <a href="${escapeHtml(v.officialUrl || '#')}" target="_blank" rel="noopener noreferrer"
+                  class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-center transition">公式</a>
+                <a href="${escapeHtml(v.reserveUrl || v.officialUrl || '#')}" target="_blank" rel="noopener noreferrer"
+                  class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-center transition">予約・空き</a>
+                <a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer"
+                  class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-center transition">地図</a>
+              </div>
+              <button type="button" onclick="selectVenueForCalc('${safeId}')"
+                class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+                <i class="fa-solid fa-calculator mr-1.5"></i>この会場で収支計算
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function populateCalcVenueSelect() {
+      const sel = document.getElementById('calc-venue-select');
+      if (!sel) return;
+      const cur = sel.value;
+      const venues = getAllVenues();
+      sel.innerHTML = `<option value="">-- 手入力・未選択 --</option>` + venues.map(v =>
+        `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}（最大${v.capacity}席）</option>`
+      ).join('');
+      if (cur && venues.some(v => v.id === cur)) {
+        sel.value = cur;
+      }
+    }
+
+    function selectVenueForCalc(venueId) {
+      populateCalcVenueSelect();
+      const sel = document.getElementById('calc-venue-select');
+      if (sel) sel.value = venueId;
+      onCalcVenueChange();
+      switchTab('calc');
+    }
+
+    function onCalcVenueChange() {
+      const venueId = document.getElementById('calc-venue-select').value;
+      const venue = getAllVenues().find(v => v.id === venueId);
+      const reserveLink = document.getElementById('calc-venue-reserve-link');
+
+      if (venue) {
+        const cap = Math.max(1, parseInt(venue.capacity, 10) || 50);
+        document.getElementById('in-venue-cap').value = String(cap);
+        updateCapacitySlider(cap);
+        const nightPrice = (venue.rates && venue.rates.night) ? venue.rates.night : (venue.basePrice || 25000);
+        state.selectedSlot = 'night';
+        setVenueCostMode('pack');
+        document.getElementById('in-venue-cost').value = String(nightPrice);
+        if (reserveLink) {
+          reserveLink.href = venue.reserveUrl || venue.officialUrl || '#';
+          reserveLink.classList.remove('hidden');
+        }
+      } else if (reserveLink) {
+        reserveLink.classList.add('hidden');
+      }
+
+      renderRateChips();
+      updateCalculation();
+    }
+
+    function openAddVenueModal() {
+      document.getElementById('add-venue-form').reset();
+      document.getElementById('add-venue-modal').classList.remove('hidden');
+    }
+
+    function closeAddVenueModal() {
+      document.getElementById('add-venue-modal').classList.add('hidden');
+    }
+
+    function handleAddVenue(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-v-name').value.trim();
+      const area = document.getElementById('new-v-area').value;
+      const station = document.getElementById('new-v-station').value.trim();
+      const capacity = Math.max(1, parseInt(document.getElementById('new-v-cap').value, 10) || 50);
+      const night = Math.max(0, parseInt(document.getElementById('new-v-night').value, 10) || 0);
+      const allDay = Math.max(0, parseInt(document.getElementById('new-v-allday').value, 10) || 0);
+      const day = Math.round(night * 0.75);
+      const officialUrl = document.getElementById('new-v-url').value.trim() || `https://www.google.com/search?q=${encodeURIComponent(name)}`;
+      const reserveUrl = document.getElementById('new-v-reserve').value.trim() || officialUrl;
+      const tags = document.getElementById('new-v-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+      state.customVenues.push({
+        id: 'custom_' + Date.now(),
+        isCustom: true,
+        name,
+        area,
+        station,
+        capacity,
+        capacityLabel: `最大${capacity}席`,
+        priceSummary: `昼 ${day.toLocaleString('ja-JP')}円 / 夜 ${night.toLocaleString('ja-JP')}円 / 全日 ${allDay.toLocaleString('ja-JP')}円`,
+        basePrice: night,
+        rates: { day, night, allDay },
+        tags,
+        officialUrl,
+        reserveUrl
+      });
+
+      safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
+      populateCalcVenueSelect();
+      renderVenues();
+      closeAddVenueModal();
+      showToast(`「${name}」を追加しました`);
+    }
+
+    function openEditVenueModal(venueId) {
+      const venue = getAllVenues().find(v => v.id === venueId);
+      if (!venue) return;
+      const rates = venue.rates || DEFAULT_RATES;
+      document.getElementById('edit-v-id').value = venue.id;
+      document.getElementById('edit-v-is-custom').value = venue.isCustom ? '1' : '0';
+      document.getElementById('edit-v-name').value = venue.name || '';
+      document.getElementById('edit-v-area').value = venue.area || '新宿';
+      document.getElementById('edit-v-station').value = venue.station || '';
+      document.getElementById('edit-v-cap').value = String(venue.capacity || 50);
+      document.getElementById('edit-v-day').value = String(rates.day || 0);
+      document.getElementById('edit-v-night').value = String(rates.night || 0);
+      document.getElementById('edit-v-allday').value = String(rates.allDay || 0);
+      document.getElementById('edit-v-url').value = venue.officialUrl || '';
+      document.getElementById('edit-v-reserve').value = venue.reserveUrl || '';
+      document.getElementById('edit-v-map').value = venue.mapUrl || '';
+      document.getElementById('edit-v-tags').value = (venue.tags || []).join(', ');
+      document.getElementById('edit-v-memo').value = venue.memo || '';
+
+      document.getElementById('edit-v-reset-btn').classList.toggle('hidden', !!venue.isCustom || !state.venueOverrides[venue.id]);
+      document.getElementById('edit-v-delete-btn').classList.toggle('hidden', !venue.isCustom);
+      ['edit-v-cap', 'edit-v-day', 'edit-v-night', 'edit-v-allday'].forEach(id => validateNumericField(id));
+      document.getElementById('edit-venue-modal').classList.remove('hidden');
+    }
+
+    function closeEditVenueModal() {
+      document.getElementById('edit-venue-modal').classList.add('hidden');
+    }
+
+    function handleEditVenueSave(e) {
+      e.preventDefault();
+      const numIds = ['edit-v-cap', 'edit-v-day', 'edit-v-night', 'edit-v-allday'];
+      if (numIds.some(id => !validateNumericField(id))) {
+        showToast('全角数字を半角に直してください');
+        return;
+      }
+
+      const id = document.getElementById('edit-v-id').value;
+      const isCustom = document.getElementById('edit-v-is-custom').value === '1';
+      const name = document.getElementById('edit-v-name').value.trim();
+      const capacity = Math.max(1, Math.round(parseNumericValue('edit-v-cap', 50)));
+      const day = Math.max(0, Math.round(parseNumericValue('edit-v-day', 0)));
+      const night = Math.max(0, Math.round(parseNumericValue('edit-v-night', 0)));
+      const allDay = Math.max(0, Math.round(parseNumericValue('edit-v-allday', 0)));
+      const updated = {
+        name,
+        area: document.getElementById('edit-v-area').value,
+        station: document.getElementById('edit-v-station').value.trim(),
+        capacity,
+        capacityLabel: `最大${capacity}席`,
+        basePrice: night,
+        rates: { day, night, allDay },
+        priceSummary: `昼 ${day.toLocaleString('ja-JP')}円 / 夜 ${night.toLocaleString('ja-JP')}円 / 全日 ${allDay.toLocaleString('ja-JP')}円`,
+        officialUrl: document.getElementById('edit-v-url').value.trim(),
+        reserveUrl: document.getElementById('edit-v-reserve').value.trim(),
+        mapUrl: document.getElementById('edit-v-map').value.trim(),
+        tags: document.getElementById('edit-v-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+        memo: document.getElementById('edit-v-memo').value.trim()
+      };
+
+      if (isCustom) {
+        const idx = state.customVenues.findIndex(v => v.id === id);
+        if (idx > -1) state.customVenues[idx] = { ...state.customVenues[idx], ...updated };
+        safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
+      } else {
+        state.venueOverrides[id] = updated;
+        safeSaveStorage(STORAGE_KEYS.VENUE_OVERRIDES, state.venueOverrides);
+      }
+
+      populateCalcVenueSelect();
+      renderVenues();
+      renderRateChips();
+      closeEditVenueModal();
+      showToast(`「${name}」の情報を更新しました`);
+    }
+
+    function resetPresetVenueEdit() {
+      const id = document.getElementById('edit-v-id').value;
+      delete state.venueOverrides[id];
+      safeSaveStorage(STORAGE_KEYS.VENUE_OVERRIDES, state.venueOverrides);
+      populateCalcVenueSelect();
+      renderVenues();
+      renderRateChips();
+      closeEditVenueModal();
+      showToast('初期データに戻しました');
+    }
+
+    function deleteFromEditModal() {
+      const id = document.getElementById('edit-v-id').value;
+      state.customVenues = state.customVenues.filter(v => v.id !== id);
+      safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
+      populateCalcVenueSelect();
+      renderVenues();
+      closeEditVenueModal();
+      showToast('カスタム会場を削除しました');
+    }
+
+    // =========================================================================
     // 5. 時間帯目安チップの描画＆クリック反映
     // =========================================================================
     function getCurrentVenueRates() {
@@ -1135,6 +1577,9 @@
 
     function applyRateChip(slotKey, price) {
       state.selectedSlot = slotKey;
+      if (state.venueCostMode === 'hourly') {
+        setVenueCostMode('pack');
+      }
       const costInput = document.getElementById('in-venue-cost');
       costInput.value = String(price);
       validateNumericField('in-venue-cost');
@@ -1144,413 +1589,63 @@
       showToast(`${labelMap[slotKey] || ''}料金（${formatYen(price)}）を会場費に反映しました`);
     }
 
-    // =========================================================================
-    // 6. 会場検索・フィルタ・描画
-    // =========================================================================
-    function renderFilterControls() {
-      const areaContainer = document.getElementById('area-filters');
-      if (!areaContainer) return;
-      areaContainer.innerHTML = AREAS.map(area => {
-        const active = state.areaFilter === area;
-        return `
-          <button type="button" onclick="setAreaFilter('${area}')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-              active ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }">
-            ${area}
-          </button>
-        `;
-      }).join('');
+    function setVenueCostMode(mode) {
+      state.venueCostMode = mode === 'hourly' ? 'hourly' : 'pack';
+      const panel = document.getElementById('hourly-calc-panel');
+      const btnPack = document.getElementById('venue-mode-pack');
+      const btnHourly = document.getElementById('venue-mode-hourly');
 
-      const capContainer = document.getElementById('cap-filters');
-      if (capContainer) {
-        capContainer.innerHTML = CAP_OPTIONS.map(opt => {
-          const active = state.capFilter === opt.id;
-          return `
-            <button type="button" onclick="setCapFilter('${opt.id}')"
-              class="px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
-                active ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-              }">
-              ${opt.label}
-            </button>
-          `;
-        }).join('');
-      }
-
-      const favBtn = document.getElementById('fav-filter-btn');
-      if (favBtn) {
-        const icon = favBtn.querySelector('i');
-        if (state.favOnly) {
-          favBtn.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-700');
-          favBtn.classList.remove('bg-white', 'border-slate-200', 'text-slate-600');
-          if (icon) icon.className = 'fa-solid fa-star text-amber-500';
-        } else {
-          favBtn.classList.remove('bg-amber-50', 'border-amber-400', 'text-amber-700');
-          favBtn.classList.add('bg-white', 'border-slate-200', 'text-slate-600');
-          if (icon) icon.className = 'fa-regular fa-star text-amber-500';
-        }
-      }
-    }
-
-    function setAreaFilter(area) { state.areaFilter = area; renderFilterControls(); renderVenues(); }
-    function setCapFilter(cap) { state.capFilter = cap; renderFilterControls(); renderVenues(); }
-    function toggleFavFilter() { state.favOnly = !state.favOnly; renderFilterControls(); renderVenues(); }
-    function clearSearch() { document.getElementById('search-input').value = ''; renderVenues(); }
-
-    function toggleFavorite(venueId) {
-      const idx = state.favIds.indexOf(venueId);
-      if (idx > -1) state.favIds.splice(idx, 1);
-      else state.favIds.push(venueId);
-      safeSaveStorage(STORAGE_KEYS.FAVS, state.favIds);
-      renderVenues();
-    }
-
-    function renderVenues() {
-      const searchEl = document.getElementById('search-input');
-      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const clearBtn = document.getElementById('clear-search-btn');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
-      const sortEl = document.getElementById('sort-select');
-      const sortBy = sortEl ? sortEl.value : 'recommended';
-
-      let list = getAllVenues().filter(v => {
-        if (state.areaFilter !== 'すべて' && v.area !== state.areaFilter) return false;
-        if (state.capFilter === 'small' && v.capacity > 50) return false;
-        if (state.capFilter === 'medium' && (v.capacity < 51 || v.capacity > 80)) return false;
-        if (state.capFilter === 'large' && v.capacity < 81) return false;
-        if (state.favOnly && !state.favIds.includes(v.id)) return false;
-        if (query) {
-          const tagsStr = Array.isArray(v.tags) ? v.tags.join(' ') : '';
-          const target = `${v.name} ${v.area} ${v.station} ${v.priceSummary} ${tagsStr} ${v.memo || ''}`.toLowerCase();
-          if (!target.includes(query)) return false;
-        }
-        return true;
-      });
-
-      if (sortBy === 'priceAsc') list.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
-      else if (sortBy === 'capacityDesc') list.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
-      else if (sortBy === 'unitPriceAsc') list.sort((a, b) => ((a.basePrice || 0) / Math.max(1, a.capacity)) - ((b.basePrice || 0) / Math.max(1, b.capacity)));
-
-      const countEl = document.getElementById('venue-count');
-      if (countEl) countEl.textContent = list.length;
-      const grid = document.getElementById('venues-grid');
-      if (!grid) return;
-
-      if (list.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-            <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300"></i>
-            <p class="text-sm font-bold text-slate-600">条件に一致する会場が見つかりませんでした</p>
-            <p class="text-xs text-slate-400">検索条件やフィルタをゆるめてお試しください。</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = list.map(v => {
-        const isFav = state.favIds.includes(v.id);
-        const unitPrice = Math.round((v.basePrice || 0) / Math.max(1, v.capacity || 1));
-        const mapUrl = v.mapUrl ? v.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' 東京')}`;
-        const safeId = escapeHtml(v.id);
-        const tags = Array.isArray(v.tags) ? v.tags : [];
-
-        return `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden">
-            <div class="p-5 space-y-3.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">${escapeHtml(v.area)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
-                    <i class="fa-solid fa-chair text-slate-400 mr-1"></i>${escapeHtml(v.capacityLabel || (v.capacity + '席'))}
-                  </span>
-                  ${v.isCustom ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold">カスタム</span>' : ''}
-                  ${v.isEdited ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">編集済</span>' : ''}
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="openEditVenueModal('${safeId}')" title="会場情報を編集" class="p-1.5 text-slate-400 hover:text-orange-500 rounded-lg hover:bg-orange-50 transition">
-                    <i class="fa-solid fa-pen-to-square text-sm"></i>
-                  </button>
-                  ${v.isCustom ? `
-                    <button type="button" onclick="deleteCustomVenue('${safeId}')" title="削除" class="p-1.5 text-slate-300 hover:text-rose-500 transition">
-                      <i class="fa-solid fa-trash-can text-sm"></i>
-                    </button>
-                  ` : ''}
-                  <button type="button" onclick="toggleFavorite('${safeId}')" title="お気に入り" class="p-1.5 rounded-lg hover:bg-amber-50 transition">
-                    <i class="${isFav ? 'fa-solid text-amber-400' : 'fa-regular text-slate-300 hover:text-amber-400'} fa-star text-base"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(v.name)}</h3>
-                <p class="text-xs font-medium text-slate-500 mt-1">
-                  <i class="fa-solid fa-train-subway text-slate-400 mr-1"></i>${escapeHtml(v.station)}
-                </p>
-              </div>
-
-              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1">
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                  <span>料金目安</span>
-                  <span class="text-indigo-600">約${formatYen(unitPrice)}/席</span>
-                </div>
-                <p class="text-xs font-bold text-slate-800 leading-relaxed">${escapeHtml(v.priceSummary)}</p>
-              </div>
-
-              ${v.memo ? `<p class="text-[11px] text-slate-600 bg-amber-50/70 border border-amber-200/70 rounded-lg px-2.5 py-1.5 leading-relaxed"><i class="fa-regular fa-note-sticky text-amber-500 mr-1"></i>${escapeHtml(v.memo)}</p>` : ''}
-
-              <div class="flex flex-wrap gap-1.5">
-                ${tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">#${escapeHtml(t)}</span>`).join('')}
-              </div>
-            </div>
-
-            <div class="px-5 pb-5 pt-2 space-y-2">
-              <button type="button" onclick="selectVenueForCalc('${safeId}')"
-                class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
-                <i class="fa-solid fa-calculator"></i>この会場で収支計算
-              </button>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${v.officialUrl ? `
-                  <a href="${escapeHtml(v.officialUrl)}" target="_blank" rel="noopener noreferrer"
-                    class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                    <i class="fa-solid fa-globe text-[11px]"></i>公式サイト
-                  </a>
-                ` : `<span class="flex items-center justify-center py-2 px-2 rounded-lg bg-slate-50 text-slate-300 text-xs font-bold">公式なし</span>`}
-                ${v.reserveUrl ? `
-                  <a href="${escapeHtml(v.reserveUrl)}" target="_blank" rel="noopener noreferrer"
-                    class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
-                    <i class="fa-regular fa-calendar-check text-[11px]"></i>予約・空き
-                  </a>
-                ` : `<span class="flex items-center justify-center py-2 px-2 rounded-lg bg-slate-50 text-slate-300 text-xs font-bold">予約なし</span>`}
-                <a href="${mapUrl}" target="_blank" rel="noopener noreferrer"
-                  class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                  <i class="fa-solid fa-location-dot text-[11px] text-rose-500"></i>地図
-                </a>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 7. カスタム会場の追加・編集・削除
-    // =========================================================================
-    function openAddVenueModal() { document.getElementById('add-venue-modal').classList.remove('hidden'); }
-    function closeAddVenueModal() {
-      document.getElementById('add-venue-modal').classList.add('hidden');
-      document.getElementById('add-venue-form').reset();
-    }
-
-    function handleAddVenue(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-v-name').value.trim();
-      const area = document.getElementById('new-v-area').value;
-      const station = document.getElementById('new-v-station').value.trim();
-      const capacity = Math.max(1, parseInt(document.getElementById('new-v-cap').value, 10) || 50);
-      const night = Math.max(0, parseInt(document.getElementById('new-v-night').value, 10) || 0);
-      const allDay = Math.max(0, parseInt(document.getElementById('new-v-allday').value, 10) || 0);
-      const day = Math.round(night * 0.7);
-      const officialUrl = document.getElementById('new-v-url').value.trim();
-      const reserveUrl = document.getElementById('new-v-reserve').value.trim() || officialUrl;
-      const tagsRaw = document.getElementById('new-v-tags').value.trim();
-      const tags = tagsRaw ? tagsRaw.split(/[,、]/).map(s => s.trim()).filter(Boolean) : ['カスタム登録'];
-
-      state.customVenues.push({
-        id: 'custom_' + Date.now(), isCustom: true, name, area, station, capacity,
-        capacityLabel: `最大${capacity}席`,
-        priceSummary: `昼 ${formatYen(day)} / 夜 ${formatYen(night)} / 全日 ${formatYen(allDay)}`,
-        basePrice: night || allDay,
-        rates: { day, night, allDay }, tags, officialUrl, reserveUrl
-      });
-      safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
-      populateCalcVenueSelect();
-      renderVenues();
-      closeAddVenueModal();
-      showToast(`「${name}」を追加しました`);
-    }
-
-    function deleteCustomVenue(id) {
-      state.customVenues = state.customVenues.filter(v => v.id !== id);
-      safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
-      populateCalcVenueSelect();
-      renderVenues();
-      showToast('カスタム会場を削除しました');
-    }
-
-    function openEditVenueModal(venueId) {
-      const venue = getAllVenues().find(v => v.id === venueId);
-      if (!venue) return;
-
-      document.getElementById('edit-v-id').value = venue.id;
-      document.getElementById('edit-v-is-custom').value = venue.isCustom ? '1' : '0';
-      document.getElementById('edit-v-name').value = venue.name || '';
-      document.getElementById('edit-v-area').value = venue.area || '新宿';
-      document.getElementById('edit-v-station').value = venue.station || '';
-      document.getElementById('edit-v-cap').value = String(venue.capacity || 50);
-      const rates = venue.rates || DEFAULT_RATES;
-      document.getElementById('edit-v-day').value = String(rates.day ?? 0);
-      document.getElementById('edit-v-night').value = String(rates.night ?? 0);
-      document.getElementById('edit-v-allday').value = String(rates.allDay ?? 0);
-      document.getElementById('edit-v-url').value = venue.officialUrl || '';
-      document.getElementById('edit-v-reserve').value = venue.reserveUrl || '';
-      document.getElementById('edit-v-map').value = venue.mapUrl || '';
-      document.getElementById('edit-v-tags').value = Array.isArray(venue.tags) ? venue.tags.join(', ') : '';
-      document.getElementById('edit-v-memo').value = venue.memo || '';
-
-      ['edit-v-cap', 'edit-v-day', 'edit-v-night', 'edit-v-allday'].forEach(id => validateNumericField(id));
-
-      const resetBtn = document.getElementById('edit-v-reset-btn');
-      const deleteBtn = document.getElementById('edit-v-delete-btn');
-      if (venue.isCustom) {
-        resetBtn.classList.add('hidden');
-        deleteBtn.classList.remove('hidden');
-      } else {
-        deleteBtn.classList.add('hidden');
-        resetBtn.classList.toggle('hidden', !(state.venueOverrides && state.venueOverrides[venue.id]));
-      }
-
-      document.getElementById('edit-venue-modal').classList.remove('hidden');
-    }
-
-    function closeEditVenueModal() {
-      document.getElementById('edit-venue-modal').classList.add('hidden');
-    }
-
-    function handleEditVenueSave(e) {
-      e.preventDefault();
-      const ids = ['edit-v-cap', 'edit-v-day', 'edit-v-night', 'edit-v-allday'];
-      let allValid = true;
-      ids.forEach(id => {
-        if (!validateNumericField(id)) allValid = false;
-      });
-      if (!allValid) {
-        showToast('全角数字が含まれています。半角数字に修正してください');
-        return;
-      }
-
-      const id = document.getElementById('edit-v-id').value;
-      const isCustom = document.getElementById('edit-v-is-custom').value === '1';
-      const name = document.getElementById('edit-v-name').value.trim();
-      const area = document.getElementById('edit-v-area').value;
-      const station = document.getElementById('edit-v-station').value.trim();
-      const capacity = Math.max(1, Math.round(parseNumericValue('edit-v-cap', 50)));
-      const day = Math.max(0, Math.round(parseNumericValue('edit-v-day', 0)));
-      const night = Math.max(0, Math.round(parseNumericValue('edit-v-night', 0)));
-      const allDay = Math.max(0, Math.round(parseNumericValue('edit-v-allday', 0)));
-      const officialUrl = document.getElementById('edit-v-url').value.trim();
-      const reserveUrl = document.getElementById('edit-v-reserve').value.trim() || officialUrl;
-      const mapUrl = document.getElementById('edit-v-map').value.trim();
-      const tagsRaw = document.getElementById('edit-v-tags').value.trim();
-      const tags = tagsRaw ? tagsRaw.split(/[,、]/).map(s => s.trim()).filter(Boolean) : [];
-      const memo = document.getElementById('edit-v-memo').value.trim();
-
-      const updated = {
-        name, area, station, capacity,
-        capacityLabel: `最大${capacity}席`,
-        priceSummary: `昼 ${day.toLocaleString('ja-JP')}円 / 夜 ${night.toLocaleString('ja-JP')}円 / 全日 ${allDay.toLocaleString('ja-JP')}円`,
-        basePrice: night || allDay || day,
-        rates: { day, night, allDay },
-        officialUrl, reserveUrl, mapUrl, tags, memo
-      };
-
-      if (isCustom) {
-        const idx = state.customVenues.findIndex(v => v.id === id);
-        if (idx > -1) state.customVenues[idx] = { ...state.customVenues[idx], ...updated };
-        safeSaveStorage(STORAGE_KEYS.CUSTOM_VENUES, state.customVenues);
-      } else {
-        state.venueOverrides[id] = updated;
-        safeSaveStorage(STORAGE_KEYS.VENUE_OVERRIDES, state.venueOverrides);
-      }
-
-      populateCalcVenueSelect();
-      renderVenues();
-      if (document.getElementById('calc-venue-select').value === id) {
+      if (state.venueCostMode === 'hourly') {
+        if (panel) panel.classList.remove('hidden');
+        if (btnHourly) btnHourly.className = 'px-2.5 py-1 rounded-md transition bg-white text-indigo-600 shadow-sm';
+        if (btnPack) btnPack.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900';
+        state.selectedSlot = 'custom';
         renderRateChips();
-      }
-      closeEditVenueModal();
-      showToast(`「${name}」の情報を更新しました`);
-    }
-
-    function resetPresetVenueEdit() {
-      const id = document.getElementById('edit-v-id').value;
-      if (state.venueOverrides && state.venueOverrides[id]) {
-        delete state.venueOverrides[id];
-        safeSaveStorage(STORAGE_KEYS.VENUE_OVERRIDES, state.venueOverrides);
-        populateCalcVenueSelect();
-        renderVenues();
-        if (document.getElementById('calc-venue-select').value === id) {
-          renderRateChips();
-        }
-        closeEditVenueModal();
-        showToast('会場情報を初期値に戻しました');
+        applyHourlyToVenueCost();
+      } else {
+        if (panel) panel.classList.add('hidden');
+        if (btnPack) btnPack.className = 'px-2.5 py-1 rounded-md transition bg-white text-orange-600 shadow-sm';
+        if (btnHourly) btnHourly.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900';
       }
     }
 
-    function deleteFromEditModal() {
-      const id = document.getElementById('edit-v-id').value;
-      deleteCustomVenue(id);
-      closeEditVenueModal();
-    }
-
-    // =========================================================================
-    // 8. 収支シミュレーター
-    // =========================================================================
-    function populateCalcVenueSelect() {
-      const sel = document.getElementById('calc-venue-select');
-      if (!sel) return;
-      const currentVal = sel.value;
-      const venues = getAllVenues();
-      sel.innerHTML = `<option value="">-- 会場を選択（または手入力） --</option>` +
-        venues.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}（${escapeHtml(v.area)} / ${v.capacity}席）</option>`).join('');
-      if (currentVal && venues.some(v => v.id === currentVal)) sel.value = currentVal;
-    }
-
-    function selectVenueForCalc(venueId) {
-      document.getElementById('calc-venue-select').value = venueId;
-      state.selectedSlot = 'night';
-      onCalcVenueChange();
-      switchTab('calc');
-      const v = getAllVenues().find(item => item.id === venueId);
-      if (v) showToast(`「${v.name}」をシミュレーターにセットしました`);
-    }
-
-    function onCalcVenueChange() {
-      const venueId = document.getElementById('calc-venue-select').value;
-      const venue = getAllVenues().find(v => v.id === venueId);
-      const linkEl = document.getElementById('calc-venue-reserve-link');
-
-      if (!venue) {
-        if (linkEl) linkEl.classList.add('hidden');
-        renderRateChips();
-        updateCalculation();
-        return;
-      }
-
-      if (linkEl) {
-        if (venue.reserveUrl || venue.officialUrl) {
-          linkEl.href = venue.reserveUrl || venue.officialUrl;
-          linkEl.classList.remove('hidden');
-        } else {
-          linkEl.classList.add('hidden');
-        }
-      }
-
-      document.getElementById('in-venue-cap').value = String(venue.capacity);
-      validateNumericField('in-venue-cap');
-      updateCapacitySlider(venue.capacity);
-
-      const rates = venue.rates || DEFAULT_RATES;
-      const cost = rates[state.selectedSlot] !== undefined ? rates[state.selectedSlot] : rates.night;
-      document.getElementById('in-venue-cost').value = String(cost);
-      validateNumericField('in-venue-cost');
+    function onHourlyInputChange(id) {
+      if (!validateNumericField(id)) return;
       setDirty(true);
-      renderRateChips();
+      applyHourlyToVenueCost();
+    }
+
+    function setQuickHours(hours) {
+      const el = document.getElementById('in-hourly-hours');
+      if (!el) return;
+      el.value = String(hours);
+      validateNumericField('in-hourly-hours');
+      setDirty(true);
+      applyHourlyToVenueCost();
+    }
+
+    function applyHourlyToVenueCost() {
+      const rate = Math.max(0, parseNumericValue('in-hourly-rate', 0));
+      const hours = Math.max(0, parseNumericValue('in-hourly-hours', 0));
+      const total = Math.round(rate * hours);
+      const formulaEl = document.getElementById('disp-hourly-formula');
+      if (formulaEl) {
+        formulaEl.textContent = `${formatYen(rate)} × ${hours}時間 = ${formatYen(total)}`;
+      }
+      const costInput = document.getElementById('in-venue-cost');
+      if (costInput) {
+        costInput.value = String(total);
+        validateNumericField('in-venue-cost');
+      }
       updateCalculation();
     }
 
     function onManualVenueCost() {
       validateNumericField('in-venue-cost');
       state.selectedSlot = 'custom';
+      if (state.venueCostMode === 'hourly') {
+        setVenueCostMode('pack');
+      }
       setDirty(true);
       renderRateChips();
       updateCalculation();
@@ -1606,8 +1701,25 @@
       return p.mode === 'per_person' ? unit * members : unit;
     }
 
+    function getUniquePerformerName(baseName) {
+      const existingNames = new Set(state.performers.map(p => String(p.name || '').trim()));
+      const trimmedBase = String(baseName || '出演組').trim();
+      if (!existingNames.has(trimmedBase)) {
+        return trimmedBase;
+      }
+      // すでに「出演組1」のように末尾が数字なら、その手前をプレフィックスにする
+      const match = trimmedBase.match(/^(.*?)(\d+)$/);
+      const prefix = match ? match[1] : trimmedBase;
+      let num = match ? parseInt(match[2], 10) + 1 : 2;
+      while (existingNames.has(`${prefix}${num}`)) {
+        num++;
+      }
+      return `${prefix}${num}`;
+    }
+
     function addPerformerRow(name = '出演組', members = 2, mode = 'per_person', unit = 1500) {
-      state.performers.push({ id: Date.now() + Math.floor(Math.random() * 10000), name, members, mode, unit });
+      const uniqueName = getUniquePerformerName(name);
+      state.performers.push({ id: Date.now() + Math.floor(Math.random() * 10000), name: uniqueName, members, mode, unit });
       setDirty(true);
       renderPerformers();
       updateCalculation();
@@ -1668,9 +1780,10 @@
       const unit = Math.max(0, parseInt(toHalfWidthDigits(document.getElementById('bulk-unit').value), 10) || 0);
 
       for (let i = 1; i <= count; i++) {
+        const uniqueName = getUniquePerformerName(`${prefix}${i}`);
         state.performers.push({
           id: Date.now() + Math.floor(Math.random() * 100000) + i,
-          name: `${prefix}${i}`,
+          name: uniqueName,
           members,
           mode,
           unit
@@ -1860,6 +1973,8 @@
       document.getElementById('calc-venue-select').value = '';
       document.getElementById('in-venue-cap').value = '50';
       document.getElementById('in-venue-cost').value = '25000';
+      document.getElementById('in-hourly-rate').value = '5000';
+      document.getElementById('in-hourly-hours').value = '4';
       document.getElementById('in-other-expense').value = '8000';
       document.getElementById('in-ticket-price').value = '2000';
       document.getElementById('in-ticket-fee').value = '5';
@@ -1869,6 +1984,7 @@
       document.getElementById('in-target-deficit').value = '10000';
       document.getElementById('in-target-profit').value = '20000';
       state.selectedSlot = 'night';
+      setVenueCostMode('pack');
       state.performers = getDefaultPerformers();
       state.editingPlanId = null;
       state.editingPlanTitle = '';
@@ -1886,10 +2002,13 @@
     function copyBudgetSummary() {
       const venueSel = document.getElementById('calc-venue-select');
       const venueName = venueSel.value ? venueSel.options[venueSel.selectedIndex].text : '手入力会場';
+      const venueCostNote = state.venueCostMode === 'hourly'
+        ? `（${formatYen(parseNumericValue('in-hourly-rate', 0))} × ${parseNumericValue('in-hourly-hours', 0)}時間）`
+        : '';
       const lines = [
         '【お笑いライブ収支メモ】',
         `会場：${venueName}`,
-        `場代：${formatYen(parseNumericValue('in-venue-cost', 0))} / その他経費：${formatYen(parseNumericValue('in-other-expense', 0))}`,
+        `場代：${formatYen(parseNumericValue('in-venue-cost', 0))}${venueCostNote} / その他経費：${formatYen(parseNumericValue('in-other-expense', 0))}`,
         `主催人数：${document.getElementById('in-organizer-count').value}人（総費用1人あたり ${document.getElementById('res-org-split-exact').textContent}）`,
         `チケット：${formatYen(parseNumericValue('in-ticket-price', 0))} × ${document.getElementById('in-ticket-count').value}枚`,
         `想定収支：${document.getElementById('res-net-profit').textContent}（${document.getElementById('res-org-net-label').textContent}）`,
@@ -1921,6 +2040,9 @@
         venueId: document.getElementById('calc-venue-select').value,
         cap: document.getElementById('in-venue-cap').value,
         venueCost: document.getElementById('in-venue-cost').value,
+        venueCostMode: state.venueCostMode,
+        hourlyRate: document.getElementById('in-hourly-rate').value,
+        hourlyHours: document.getElementById('in-hourly-hours').value,
         otherExpense: document.getElementById('in-other-expense').value,
         ticketPrice: document.getElementById('in-ticket-price').value,
         ticketFee: document.getElementById('in-ticket-fee').value,
@@ -1990,6 +2112,8 @@
       document.getElementById('calc-venue-select').value = d.venueId || '';
       document.getElementById('in-venue-cap').value = d.cap || '50';
       document.getElementById('in-venue-cost').value = d.venueCost || '25000';
+      document.getElementById('in-hourly-rate').value = d.hourlyRate || '5000';
+      document.getElementById('in-hourly-hours').value = d.hourlyHours || '4';
       document.getElementById('in-other-expense').value = d.otherExpense || '0';
       document.getElementById('in-ticket-price').value = d.ticketPrice || '2000';
       document.getElementById('in-ticket-fee').value = d.ticketFee || '5';
@@ -1999,6 +2123,7 @@
       document.getElementById('in-target-deficit').value = d.targetDeficit || '10000';
       document.getElementById('in-target-profit').value = d.targetProfit || '20000';
       state.selectedSlot = d.selectedSlot || 'custom';
+      setVenueCostMode(d.venueCostMode || 'pack');
       state.performers = Array.isArray(d.performers) ? JSON.parse(JSON.stringify(d.performers)) : getDefaultPerformers();
       state.editingPlanId = plan.id;
       state.editingPlanTitle = plan.title;
